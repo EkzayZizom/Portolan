@@ -38,6 +38,12 @@ nav b{font-size:21px;font-weight:800;color:var(--v);margin-right:auto;padding-ri
 #panel>*{margin-bottom:12px}.row{display:flex;flex-wrap:wrap;gap:7px}.row>*{flex:1;min-width:0}
 .sw{flex:none!important;width:34px;height:34px;border-radius:50%;padding:0}
 [hidden]{display:none!important}
+.item{position:relative}.item>.card{width:100%}.dots{position:absolute;right:8px;top:8px;width:36px;height:36px;padding:0;font-size:22px;line-height:1;box-shadow:0 3px 10px #0004}
+.menu{position:absolute;right:8px;top:50px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px #0003;padding:6px;z-index:3}.menu button{border:0;color:#b42345}
+#colors{background:#f2f7f8;border-radius:20px;padding:12px}.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}.pal button{aspect-ratio:1;padding:0;border:0;border-radius:10px}.pal button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+#colors input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border:0;padding:0;border-radius:10px;margin:5px 0}#hue{background:linear-gradient(90deg,#f33,#ff3,#3f3,#3ff,#33f,#f3f,#f33)}
+#colors input::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.hex{display:flex;gap:8px;margin-top:6px}#chip{width:42px;height:42px;border-radius:14px;flex:none}#hex{flex:1;min-width:0}
 @media(max-width:760px){#editor{flex-direction:column}#rail{flex-direction:row;order:2;border-radius:0}#panel{width:auto;height:28%;order:3}}
 </style></head><body>
 <nav><b>Portolan</b><button data-go="home">Ana sayfa</button><button data-go="world">Dünya haritası</button><button data-go="tr">Türkiye haritası</button><button data-go="fan">Kurgusal stüdyo</button><button data-go="mine">Haritalarım</button></nav>
@@ -48,7 +54,7 @@ nav b{font-size:21px;font-weight:800;color:var(--v);margin-right:auto;padding-ri
  </div>
  <div class="band"><h2>Hayal et</h2><canvas id="show"></canvas><h2>ve haritala</h2></div>
  <div class="wrap">
-  <p id="need" hidden>Harita verisi okunamadı. Projeyi Live Server ile açın ya da iki GeoJSON dosyasını seçin: <input type="file" id="files" multiple accept=".json,.geojson"></p>
+  <p id="load" style="text-align:center">Harita verisi yükleniyor…</p><p id="need" hidden>Harita verisi bulunamadı. Sitede data/world/countries.geojson ve data/regions/adm1.geojson olmalı. Bu cihazda denemek için dosyaları seçin: <input type="file" id="files" multiple accept=".json,.geojson"></p>
   <div id="lists"></div>
  </div>
 </main>
@@ -58,7 +64,8 @@ nav b{font-size:21px;font-weight:800;color:var(--v);margin-right:auto;padding-ri
   <div id="zoom"><button id="zo">−</button><button id="zi">+</button><button id="fit">Sığdır</button></div></div>
  <div id="panel">
   <input id="name" aria-label="Harita adı" style="width:100%">
-  <div class="row" id="colors"></div>
+  <select id="style" aria-label="Harita teması" style="width:100%"><option value="klasik">Klasik tema</option><option value="uydu">Uydu görüntüsü</option><option value="gece">Gece ışıkları</option></select>
+  <div id="colors"><div class="pal" id="pal"></div><input type="range" id="hue" max="360" value="348" aria-label="Renk tonu"><input type="range" id="light" min="20" max="88" value="66" aria-label="Açıklık"><div class="hex"><i id="chip"></i><input id="hex" maxlength="7" aria-label="Renk kodu"></div></div>
   <label id="sizeL">Fırça / damga boyu <input type="range" id="size" min="8" max="90" value="34" style="width:100%"></label>
   <input id="text" placeholder="Yer adı yaz, haritaya dokun" style="width:100%">
   <select id="theme" style="width:100%"><option value="0">Parşömen teması</option><option value="1">Canlı atlas teması</option><option value="2">Mürekkep teması</option></select>
@@ -70,7 +77,7 @@ nav b{font-size:21px;font-weight:800;color:var(--v);margin-right:auto;padding-ri
 </main>
 <script>
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('svg'),cv=$('cv');
-let world=[],adm=[],P=null,tool,color='#ff5c7a',view,full,z=1,draft=null,mask;
+let loading=true,world=[],adm=[],P=null,tool,color='#ff5c7a',view,full,z=1,draft=null,mask;
 let saved=[];try{saved=JSON.parse(localStorage.portolan||'[]')}catch(e){}
 const say=t=>$('msg').textContent=t||'';
 const persist=()=>{if(!P)return;saved=[P,...saved.filter(p=>p.id!==P.id)];try{localStorage.portolan=JSON.stringify(saved,(k,v)=>k==='hist'?[]:v)}catch(e){say('Tarayıcı hafızası dolu. Eski haritaları silin.')}};
@@ -80,7 +87,7 @@ function parse(o){return o.features.filter(f=>f.geometry&&/Polygon$/.test(f.geom
  const code=String(p.shapeGroup||p.ADM0_A3||p.adm0_a3||p.GID_0||p.ISO_A3||p.iso_a3||'').toUpperCase(),name=String(p.shapeName||p.NAME_1||p.name||p.ADMIN||p.NAME||'Adsız');
  return{name,code,id:String(p.shapeID||p.GID_1||p.adm1_code||code+'|'+name),cont:p.CONTINENT||p.continent||'',polys:g.type==='Polygon'?[g.coordinates]:g.coordinates}})}
 async function load(u){try{const r=await fetch(u);return r.ok?parse(await r.json()):[]}catch(e){return[]}}
-function ready(){$('names').textContent='';world.forEach(c=>$('names').append(new Option(c.name)));$('need').hidden=world.length&&adm.length;if(!$('home').hidden)home()}
+function ready(){$('names').textContent='';world.forEach(c=>$('names').append(new Option(c.name)));$('load').hidden=!loading;$('need').hidden=loading||!!(world.length&&adm.length);if(!$('home').hidden)home()}
 $('files').onchange=async e=>{for(const f of e.target.files){try{const l=parse(JSON.parse(await f.text()));if(/adm1|region/i.test(f.name))adm=l;else world=l}catch(x){alert(f.name+' okunamadı.')}}ready()};
 
 /* ANA SAYFA */
@@ -103,7 +110,12 @@ function home(onlyMine){
   [['Takımadalar',7],['Büyük kıta',1],['İki krallık',2],['Boş deniz',0]].forEach(([n,k],i)=>{const m=()=>make('fan',n,{ops:generate(k,i*97+5),theme:i%3});card(g,n,c=>render(c,m(),.3),()=>open(m()))});
  }
  const g=section('Haritalarım');
- saved.forEach(p=>{card(g,p.name,p.kind==='fan'?c=>render(c,p,.3):word(p.name,'#4d7f9d'),()=>open(p));card(g,'“'+p.name+'” haritasını sil',word('Sil','#b84a5c'),()=>{if(confirm(p.name+' silinsin mi?')){saved=saved.filter(q=>q!==p);try{localStorage.portolan=JSON.stringify(saved)}catch(e){}home(onlyMine)}})});
+ saved.forEach(p=>{const box=document.createElement('div');box.className='item';g.append(box);
+  card(box,p.name,p.kind==='fan'?c=>render(c,p,.3):word(p.name,'#4d7f9d'),()=>open(p));
+  const d=document.createElement('button');d.className='dots';d.textContent='⋮';d.setAttribute('aria-label',p.name+' seçenekleri');
+  const m=document.createElement('div');m.className='menu';m.hidden=true;const del=document.createElement('button');del.textContent='Haritayı sil';m.append(del);box.append(d,m);
+  d.onclick=e=>{e.stopPropagation();const was=m.hidden;document.querySelectorAll('.menu').forEach(x=>x.hidden=true);m.hidden=!was};
+  del.onclick=()=>{if(confirm(p.name+' silinsin mi?')){saved=saved.filter(q=>q!==p);try{localStorage.portolan=JSON.stringify(saved)}catch(e){}home(onlyMine)}}});
  if(!saved.length)card(g,'Henüz kayıtlı haritan yok. İlkini oluştur.',word('Yeni harita','#0e8fae'),()=>go('fan'));
 }
 const make=(kind,name,x)=>({id:Date.now()+''+Math.random(),kind,name,fills:{},names:{},gone:[],drawn:[],labels:[],hist:[],ops:[],theme:0,...x});
@@ -120,7 +132,7 @@ function open(p){
  if(p.kind==='real'&&!(p.country?adm:world).length){home();$('need').hidden=false;return}
  P=p;show(true);const fan=p.kind==='fan';$('rail').textContent='';
  TOOLS[p.kind].forEach(([t,n])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICON[t]}"/></svg><span>${n}</span>`;b.onclick=()=>setTool(t);$('rail').append(b)});
- svg.style.display=fan?'none':'';$('scroll').hidden=!fan;$('theme').hidden=$('sizeL').hidden=!fan;$('colors').hidden=$('restore').hidden=fan;$('fmt').options[2].disabled=fan;$('fmt').value='png';
+ svg.style.display=fan?'none':'';$('scroll').hidden=!fan;$('theme').hidden=$('sizeL').hidden=!fan;$('style').hidden=fan;$('style').value=p.style||'klasik';$('colors').hidden=$('restore').hidden=fan;$('fmt').options[2].disabled=fan;$('fmt').value='png';
  $('name').value=p.name;$('theme').value=p.theme;setTool(fan?'land':'paint');say('');
  if(fan){rebuild();fit()}else{draw();fit()}
 }
@@ -132,8 +144,10 @@ function draw(){
  svg.textContent='';let a=1e9,b=1e9,c=-1e9,d=-1e9;
  const list=P.country?adm.filter(r=>r.code===P.country):world.filter(r=>!P.cont||r.cont===P.cont);
  const add=(tag,at,to=svg)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);to.append(e);return e};
- const g=add('g',{stroke:'#35607a','stroke-linejoin':'round'});
- const path=(d_,id,name,key)=>add('path',{d:d_,'data-id':id,'data-n':name,'data-k':key,fill:P.fills[id]||'#fff3d6','fill-rule':'evenodd'},g);
+ const st=look();$('stage').style.background=st.sea;
+ if(st.img){if(imgs[st.img])add('image',{href:imgs[st.img],x:-900,y:-450,width:1800,height:900,preserveAspectRatio:'none','pointer-events':'none'});else photo(st.img)}
+ const g=add('g',{stroke:st.line,'stroke-linejoin':'round','fill-opacity':st.img?.65:1});
+ const path=(d_,id,name,key)=>add('path',{d:d_,'data-id':id,'data-n':name,'data-k':key,fill:P.fills[id]||st.land,'fill-rule':'evenodd'},g);
  list.forEach(r=>r.polys.forEach((poly,i)=>{const key=r.id+'#'+i;if(P.gone.includes(key))return;const v=piece(key,poly,P.country?.04:P.cont?.2:.6);if(!v.path)return;a=Math.min(a,v.a);b=Math.min(b,v.b);c=Math.max(c,v.c);d=Math.max(d,v.d);path(v.path,r.id,r.name,key)}));
  P.drawn.forEach((s,i)=>path(s,'yeni'+i,'Yeni kara','yeni'+i));
  full=a<c?[a,b,c-a,d-b]:[-900,-450,1800,900];
@@ -152,8 +166,20 @@ function legend(){const L=$('legend');L.textContent='';if(P.kind==='fan')return;
 const snap=()=>{const{hist,...s}=P;hist.push(JSON.stringify(s));if(hist.length>30)hist.shift()};
 $('undo').onclick=()=>{const h=P.hist.pop();if(!h)return;Object.assign(P,JSON.parse(h));P.kind==='fan'?rebuild():draw();persist()};
 $('restore').onclick=()=>{snap();P.gone=[];draw();persist()};
-['#ff5c7a','#ffb627','#ffe45c','#4cc96f','#00b8a9','#3b82f6','#6a35ff','#d94fd5','#8d6748','#44476a'].forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','Renk '+c);b.onclick=()=>{color=c;setTool('paint')};$('colors').append(b)});
-const pick=document.createElement('input');pick.type='color';pick.oninput=()=>color=pick.value;$('colors').append(pick);
+const hsl=(h,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12,v=l/100-.8*Math.min(l,100-l)/100*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')}).join('');
+function setColor(c){color=c;$('chip').style.background=c;$('hex').value=c;[...$('pal').children].forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+['#ff5c7a','#ff8a3d','#ffc928','#4cc96f','#00b8a9','#3b82f6','#6a5cff','#d94fd5','#a3263f','#1f6f4a','#1e3a8a','#8d6748','#ffc2cc','#ffe7a3','#bfe8c8','#bcd7ff','#d9ccff','#44476a'].forEach(c=>{const b=document.createElement('button');b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Renk '+c);b.onclick=()=>{setColor(c);setTool('paint')};$('pal').append(b)});
+$('hue').oninput=$('light').oninput=()=>{setColor(hsl(+$('hue').value,+$('light').value));setTool('paint')};
+$('hex').onchange=e=>/^#[0-9a-f]{6}$/i.test(e.target.value)?setColor(e.target.value.toLowerCase()):setColor(color);
+setColor(color);
+
+/* TEMALAR */
+const STY={klasik:{sea:'#b7dfe8',land:'#fff3d6',line:'#35607a'},uydu:{sea:'#0b1c33',land:'transparent',line:'#ffffff',img:'earth-blue-marble.jpg'},gece:{sea:'#02040c',land:'transparent',line:'#ffd27a',img:'earth-night.jpg'}},imgs={};
+const look=()=>STY[P.style]||STY.klasik;
+async function photo(name){if(imgs[name]!==undefined)return;imgs[name]='';say('Görüntü yükleniyor…');
+ try{const r=await fetch('https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/'+name);if(!r.ok)throw 0;const blob=await r.blob(),f=new FileReader();f.onload=()=>{imgs[name]=f.result;say('');if(P&&P.kind==='real')draw()};f.readAsDataURL(blob)}
+ catch(e){delete imgs[name];say('Görüntü yüklenemedi. İnternet bağlantınızı kontrol edip temayı yeniden seçin.')}}
+$('style').onchange=e=>{P.style=e.target.value;draw();persist()};
 
 /* GERÇEK HARİTA DOKUNUŞLARI */
 const pts=new Map();let start,moved;
@@ -170,7 +196,7 @@ svg.onpointerup=svg.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;
  if(!pts.size)commit();if(moved||pts.size)return;const t=document.elementFromPoint(e.clientX,e.clientY),id=t&&t.dataset.id;
  if(tool==='text'){const v=$('text').value.trim();if(!v)return say('Önce yer adını yazın.');snap();const[x,y]=at(e);P.labels.push({x,y,v})}
  else if(!id)return;
- else if(tool==='paint'){snap();P.fills[id]===color?delete P.fills[id]:P.fills[id]=color;svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.setAttribute('fill',P.fills[id]||'#fff3d6'));say(t.dataset.n);legend();return persist()}
+ else if(tool==='paint'){snap();P.fills[id]===color?delete P.fills[id]:P.fills[id]=color;svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.setAttribute('fill',P.fills[id]||look().land));say(t.dataset.n);legend();return persist()}
  else if(tool==='cut'){snap();if(t.dataset.k.startsWith('yeni'))P.drawn.splice(+t.dataset.k.slice(4),1);else P.gone.push(t.dataset.k)}
  else if(tool==='open'){const r=!P.country&&world.find(x=>x.id===id);if(r)open(make('real',r.name+' bölgeleri',{country:r.code}));return}
  else return say(t.dataset.n);
@@ -255,13 +281,14 @@ $('dl').onclick=()=>{const f=$('fmt').value,px=+$('res').value;
  const s=svg.cloneNode(true),[x,y,w,h]=full,u=w/60,keys=Object.values(P.fills).filter((c,i,a)=>a.indexOf(c)===i&&P.names[c]),H=h+u*(4+keys.length*1.6);
  const add=(tag,at,t)=>{const el=document.createElementNS(NS,tag);for(const k in at)el.setAttribute(k,at[k]);if(t)el.textContent=t;s.append(el);return el};
  s.setAttribute('viewBox',[x-u,y-u*3,w+u*2,H].join(' '));s.setAttribute('width',px);s.setAttribute('height',Math.round(px*H/(w+u*2)));
- s.prepend(add('rect',{x:x-u,y:y-u*3,width:w+u*2,height:H,fill:'#a9e1f5'}));
- add('text',{x,y:y-u,'font-size':u*1.6,'font-family':'sans-serif','font-weight':800},P.name);
- keys.forEach((c,i)=>{const yy=y+h+u*(.3+i*1.6);add('rect',{x,y:yy,width:u,height:u,fill:c});add('text',{x:x+u*1.5,y:yy+u*.85,'font-size':u,'font-family':'sans-serif'},P.names[c])});
+ s.prepend(add('rect',{x:x-u,y:y-u*3,width:w+u*2,height:H,fill:look().sea}));
+ add('text',{x,y:y-u,'font-size':u*1.6,'font-family':'sans-serif','font-weight':800,fill:look().img?'#fff':'#06313c'},P.name);
+ keys.forEach((c,i)=>{const yy=y+h+u*(.3+i*1.6);add('rect',{x,y:yy,width:u,height:u,fill:c});add('text',{x:x+u*1.5,y:yy+u*.85,'font-size':u,'font-family':'sans-serif',fill:look().img?'#fff':'#06313c'},P.names[c])});
  const data=new XMLSerializer().serializeToString(s);if(f==='svg')return give(new Blob([data],{type:'image/svg+xml'}),'svg');
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);shot(c,f)};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data)};
 $('search').onchange=e=>{const c=world.find(r=>r.name.toLowerCase()===e.target.value.trim().toLowerCase());if(c)open(make('real',c.name+' bölgeleri',{country:c.code}));else alert('Ülke bulunamadı. Listeden bir ad seçin.')};
 
 home();
-(async()=>{[world,adm]=await Promise.all([load('data/world/countries.geojson'),load('data/regions/adm1.geojson')]);ready()})();
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.hidden=true));
+(async()=>{world=await load('data/world/countries.geojson');ready();adm=await load('data/regions/adm1.geojson');loading=false;ready()})();
 </script></body></html>
