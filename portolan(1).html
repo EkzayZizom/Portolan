@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portolan Harita Stüdyosu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#06313c;--v:#0e8fae;--sun:linear-gradient(90deg,#ff9f2a,#ffd23a);--line:#d5e4e8}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px Manrope,system-ui,sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 15px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--v)}:focus-visible{outline:3px solid #ff9f2a}
+button.on,.cta{background:var(--sun);border-color:transparent}
+nav{display:flex;gap:4px;align-items:center;margin:8px;padding:8px 14px;border-radius:40px;background:#fff;box-shadow:0 6px 22px #06313c24;overflow-x:auto;white-space:nowrap;flex:none}
+nav b{font-size:21px;font-weight:800;color:var(--v);margin-right:auto;padding-right:14px}nav button{border-color:transparent}
+#home{overflow:auto;flex:1}
+.hero{position:relative;text-align:center;min-height:440px;padding:70px 16px 180px;background:linear-gradient(#cfeaf0,#ffd3ae 55%,#f7e3c4)}
+.hero svg{position:absolute;left:0;bottom:0;width:100%;height:70%}.hero>:not(svg){position:relative}
+.hero h1{font-size:clamp(32px,6vw,68px);letter-spacing:-.03em;margin:0 0 26px;line-height:1.05}
+.hero input{width:min(520px,100%);padding:15px 24px;border:0;box-shadow:0 8px 24px #06313c26;margin-bottom:12px}
+.band{position:relative;background:radial-gradient(circle at 60% 40%,#12497a,#050b1c 70%);color:#fff;padding:30px 4% 36px;overflow:hidden;text-align:center}
+.band h2{font-size:clamp(38px,9vw,124px);line-height:.95;margin:0;letter-spacing:-.04em;text-transform:uppercase}
+.band canvas{display:block;width:min(820px,100%);margin:14px auto 22px;transform:rotate(-3deg);position:relative;box-shadow:0 30px 60px #0009}
+.wrap{max-width:1200px;margin:auto;padding:0 16px 40px}
+.wrap h2{text-align:center;text-transform:uppercase;letter-spacing:.06em;margin:38px 0 20px}.wrap h2:after{content:"";display:block;width:40px;height:4px;background:#ffc928;margin:10px auto 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 14px}
+.card{padding:0;border:0;border-radius:0;text-align:left}.card canvas{display:block;width:100%;aspect-ratio:8/5;transition:transform .2s}.card i{display:block;overflow:hidden}.card:hover canvas{transform:scale(1.06)}.card span{display:block;padding:10px 0}
+#editor{flex:1;min-height:0;display:flex}
+#rail{display:flex;flex-direction:column;gap:5px;padding:8px;background:var(--ink);overflow:auto;flex:none;border-radius:0 18px 0 0}
+#rail button{display:grid;justify-items:center;gap:3px;background:transparent;color:#fff;border:0;border-radius:14px;min-width:68px;padding:8px;font-size:12px;flex:none}
+#rail button.on{background:var(--sun);color:var(--ink)}
+#rail svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#stage{flex:1;min-width:0;position:relative;overflow:hidden;background:#b7dfe8}
+#svg{width:100%;height:100%;touch-action:none;will-change:transform}
+#scroll{position:absolute;inset:0;overflow:auto;padding:14px;background:#263f46}#cv{display:block;box-shadow:0 14px 40px #0007;touch-action:none}
+#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
+#msg{position:absolute;left:10px;top:10px;max-width:80%;background:#fff;border-radius:20px;padding:7px 15px;pointer-events:none}#msg:empty{display:none}
+#panel{width:280px;flex:none;background:#fff;padding:16px;overflow:auto}
+#panel>*{margin-bottom:12px}.row{display:flex;flex-wrap:wrap;gap:7px}.row>*{flex:1;min-width:0}
+.sw{flex:none!important;width:34px;height:34px;border-radius:50%;padding:0}
+[hidden]{display:none!important}
+@media(max-width:760px){#editor{flex-direction:column}#rail{flex-direction:row;order:2;border-radius:0}#panel{width:auto;height:28%;order:3}}
+</style></head><body>
+<nav><b>Portolan</b><button data-go="home">Ana sayfa</button><button data-go="world">Dünya haritası</button><button data-go="tr">Türkiye haritası</button><button data-go="fan">Kurgusal stüdyo</button><button data-go="mine">Haritalarım</button></nav>
+<main id="home">
+ <div class="hero">
+  <svg viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#9fc2ca" d="M0 180C90 150 180 100 290 30Q320 12 355 28C440 80 520 130 640 130S760 100 850 120 990 190 1200 185V300H0Z"/><path fill="#6a9cb0" d="M0 210C100 235 230 230 330 195S460 105 505 112 620 170 750 172 940 230 1200 165V300H0Z"/><path fill="#4d7f9d" d="M0 260C100 240 180 225 260 240S420 295 520 292 760 290 900 245 1080 165 1200 135V300H0Z"/><path fill="#fff" d="M0 262Q200 300 420 292T900 298 1200 285V300H0Z"/></svg>
+  <h1>Kendi dünyanın<br>haritasını çiz.</h1><input id="search" placeholder="Ülke adı yaz ve Enter’a bas (ör. Turkey)" list="names"><datalist id="names"></datalist><br><button class="cta" data-go="fan">Yeni kıta oluştur</button>
+ </div>
+ <div class="band"><h2>Hayal et</h2><canvas id="show"></canvas><h2>ve haritala</h2></div>
+ <div class="wrap">
+  <p id="need" hidden>Harita verisi okunamadı. Projeyi Live Server ile açın ya da iki GeoJSON dosyasını seçin: <input type="file" id="files" multiple accept=".json,.geojson"></p>
+  <div id="lists"></div>
+ </div>
+</main>
+<main id="editor" hidden>
+ <div id="rail"></div>
+ <div id="stage"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg><div id="scroll"><canvas id="cv"></canvas></div><div id="msg"></div>
+  <div id="zoom"><button id="zo">−</button><button id="zi">+</button><button id="fit">Sığdır</button></div></div>
+ <div id="panel">
+  <input id="name" aria-label="Harita adı" style="width:100%">
+  <div class="row" id="colors"></div>
+  <label id="sizeL">Fırça / damga boyu <input type="range" id="size" min="8" max="90" value="34" style="width:100%"></label>
+  <input id="text" placeholder="Yer adı yaz, haritaya dokun" style="width:100%">
+  <select id="theme" style="width:100%"><option value="0">Parşömen teması</option><option value="1">Canlı atlas teması</option><option value="2">Mürekkep teması</option></select>
+  <div id="legend"></div>
+  <div class="row"><button id="undo">Geri al</button><button id="restore">Silinenleri getir</button></div>
+  <div class="row"><select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="svg">SVG</option></select><select id="res"><option value="1920">Full HD</option><option value="3840" selected>4K</option><option value="6400">6K</option></select></div>
+  <button id="dl" class="on" style="width:100%">İndir</button>
+ </div>
+</main>
+<script>
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',svg=$('svg'),cv=$('cv');
+let world=[],adm=[],P=null,tool,color='#ff5c7a',view,full,z=1,draft=null,mask;
+let saved=[];try{saved=JSON.parse(localStorage.portolan||'[]')}catch(e){}
+const say=t=>$('msg').textContent=t||'';
+const persist=()=>{if(!P)return;saved=[P,...saved.filter(p=>p.id!==P.id)];try{localStorage.portolan=JSON.stringify(saved,(k,v)=>k==='hist'?[]:v)}catch(e){say('Tarayıcı hafızası dolu. Eski haritaları silin.')}};
+
+/* VERİ */
+function parse(o){return o.features.filter(f=>f.geometry&&/Polygon$/.test(f.geometry.type)).map(f=>{const p=f.properties||{},g=f.geometry;
+ const code=String(p.shapeGroup||p.ADM0_A3||p.adm0_a3||p.GID_0||p.ISO_A3||p.iso_a3||'').toUpperCase(),name=String(p.shapeName||p.NAME_1||p.name||p.ADMIN||p.NAME||'Adsız');
+ return{name,code,id:String(p.shapeID||p.GID_1||p.adm1_code||code+'|'+name),cont:p.CONTINENT||p.continent||'',polys:g.type==='Polygon'?[g.coordinates]:g.coordinates}})}
+async function load(u){try{const r=await fetch(u);return r.ok?parse(await r.json()):[]}catch(e){return[]}}
+function ready(){$('names').textContent='';world.forEach(c=>$('names').append(new Option(c.name)));$('need').hidden=world.length&&adm.length;if(!$('home').hidden)home()}
+$('files').onchange=async e=>{for(const f of e.target.files){try{const l=parse(JSON.parse(await f.text()));if(/adm1|region/i.test(f.name))adm=l;else world=l}catch(x){alert(f.name+' okunamadı.')}}ready()};
+
+/* ANA SAYFA */
+const WIN={Europe:[-25,45,34,72],Asia:[25,150,-10,75],Africa:[-20,55,-37,39],'North America':[-170,-50,7,75],'South America':[-85,-32,-56,14],Oceania:[110,180,-48,0],world:[-170,180,-58,82],TUR:[25.5,45,35,43]};
+function thumb(c,key){c.width=480;c.height=300;const g=c.getContext('2d'),[a,b,lo,hi]=WIN[key],k=Math.min(460/(b-a),280/(hi-lo)),list=key==='TUR'?adm.filter(r=>r.code==='TUR'):world;
+ g.fillStyle='#2d7f9d';g.fillRect(0,0,480,300);g.strokeStyle='#fff8';
+ list.forEach((r,i)=>{g.fillStyle=['#ffd23a','#ff8a5b','#8fd18a','#f4e9cd','#f27a9b','#b7a6ee'][i%6];g.beginPath();r.polys.forEach(p=>p[0].forEach((q,j)=>g[j?'lineTo':'moveTo'](240+(q[0]-(a+b)/2)*k,150-(q[1]-(lo+hi)/2)*k)));g.fill();g.stroke()})}
+function card(box,title,art,fn){const b=document.createElement('button');b.className='card';const i=document.createElement('i'),c=document.createElement('canvas');art(c);i.append(c);const t=document.createElement('span');t.textContent=title;b.append(i,t);b.onclick=fn;box.append(b)}
+function section(title){const h=document.createElement('h2');h.textContent=title;const g=document.createElement('div');g.className='grid';$('lists').append(h,g);return g}
+const word=(text,bg)=>c=>{c.width=480;c.height=300;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,480,300);g.fillStyle='#fff';g.font='800 40px sans-serif';g.textAlign='center';g.fillText(text,240,164,440)};
+let demo;
+function home(onlyMine){
+ show(false);$('lists').textContent='';document.querySelector('.hero').hidden=document.querySelector('.band').hidden=!!onlyMine;
+ if(!onlyMine){
+  if(!demo){demo=make('fan','',{ops:generate(2,31)});render($('show'),demo,.6)}
+  let g=section('Gerçek haritalar');
+  card(g,'Dünya',c=>thumb(c,'world'),()=>go('world'));card(g,'Türkiye illeri',c=>thumb(c,'TUR'),()=>go('tr'));
+  [['Europe','Avrupa'],['Asia','Asya'],['Africa','Afrika'],['North America','Kuzey Amerika'],['South America','Güney Amerika'],['Oceania','Okyanusya']].forEach(([k,n])=>card(g,n,c=>thumb(c,k),()=>open(make('real',n,{cont:k}))));
+  g=section('Kurgusal şablonlar');
+  [['Takımadalar',7],['Büyük kıta',1],['İki krallık',2],['Boş deniz',0]].forEach(([n,k],i)=>{const m=()=>make('fan',n,{ops:generate(k,i*97+5),theme:i%3});card(g,n,c=>render(c,m(),.3),()=>open(m()))});
+ }
+ const g=section('Haritalarım');
+ saved.forEach(p=>{card(g,p.name,p.kind==='fan'?c=>render(c,p,.3):word(p.name,'#4d7f9d'),()=>open(p));card(g,'“'+p.name+'” haritasını sil',word('Sil','#b84a5c'),()=>{if(confirm(p.name+' silinsin mi?')){saved=saved.filter(q=>q!==p);try{localStorage.portolan=JSON.stringify(saved)}catch(e){}home(onlyMine)}})});
+ if(!saved.length)card(g,'Henüz kayıtlı haritan yok. İlkini oluştur.',word('Yeni harita','#0e8fae'),()=>go('fan'));
+}
+const make=(kind,name,x)=>({id:Date.now()+''+Math.random(),kind,name,fills:{},names:{},gone:[],drawn:[],labels:[],hist:[],ops:[],theme:0,...x});
+function go(w){if(w==='home')home();else if(w==='mine')home(true);else if(w==='world')open(make('real','Dünya haritam'));else if(w==='tr')open(make('real','Türkiye haritam',{country:'TUR'}));else open(make('fan','Kurgusal dünyam',{ops:generate(7,Date.now()%9999)}))}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function show(ed){$('home').hidden=ed;$('editor').hidden=!ed}
+
+/* EDİTÖR */
+const TOOLS={real:[['paint','Boya'],['pan','Gez'],['open','Bölgeler'],['cut','Parça sil'],['draw','Kara çiz'],['text','Yazı']],
+ fan:[['land','Kara'],['sea','Deniz'],['mount','Dağ'],['hill','Tepe'],['tree','Orman'],['town','Köy'],['castle','Kale'],['river','Nehir'],['road','Yol'],['text','Yazı'],['pan','Gez']]};
+const ICON={paint:'M14 4l6 6-10 10H4v-6zM12 6l6 6',pan:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',open:'M10 4a6 6 0 100 12 6 6 0 000-12M15 15l6 6',cut:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',draw:'M3 17c3-9 7 4 10-5s6-6 8-3M4 21h16',text:'M5 6V4h14v2M12 4v16M9 20h6',land:'M3 14l4-6 5 1 4-4 5 8-4 6-9 1z',sea:'M3 8q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0',mount:'M2 20L10 4l5 9 2-3 5 10M10 4l1 7 3 3',hill:'M2 18q5-11 10 0M9 13q6-8 13 5',tree:'M12 3l-6 9h3l-4 6h14l-4-6h3zM12 18v3',town:'M3 20v-8l5-5 5 5v8zM13 14l4-4 4 4v6h-8',castle:'M4 21V7h3v3h3V7h4v3h3V7h3v14zM10 21v-5h4v5',river:'M8 3c8 5-6 9 2 13s3 4 3 5',road:'M7 21L10 3M17 21L14 3M12 6v2M12 12v2M12 18v2'};
+function setTool(t){tool=t;[...$('rail').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));cv.style.touchAction=t==='pan'?'auto':'none'}
+function open(p){
+ if(p.kind==='real'&&!(p.country?adm:world).length){home();$('need').hidden=false;return}
+ P=p;show(true);const fan=p.kind==='fan';$('rail').textContent='';
+ TOOLS[p.kind].forEach(([t,n])=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICON[t]}"/></svg><span>${n}</span>`;b.onclick=()=>setTool(t);$('rail').append(b)});
+ svg.style.display=fan?'none':'';$('scroll').hidden=!fan;$('theme').hidden=$('sizeL').hidden=!fan;$('colors').hidden=$('restore').hidden=fan;$('fmt').options[2].disabled=fan;$('fmt').value='png';
+ $('name').value=p.name;$('theme').value=p.theme;setTool(fan?'land':'paint');say('');
+ if(fan){rebuild();fit()}else{draw();fit()}
+}
+const cache=new Map();
+function piece(key,poly,tol){const id=key+tol;let v=cache.get(id);if(v)return v;let a=1e9,b=1e9,c=-1e9,d=-1e9,path='';
+ poly.forEach(ring=>{const out=[];let lx=1e9,ly=1e9;ring.forEach((q,i)=>{const x=q[0]*5,y=-q[1]*5;if(i<ring.length-1&&Math.abs(x-lx)+Math.abs(y-ly)<tol)return;lx=x;ly=y;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);out.push(x.toFixed(2)+' '+y.toFixed(2))});if(out.length>2)path+='M'+out.join('L')+'Z'});
+ v={path,a,b,c,d};cache.set(id,v);return v}
+function draw(){
+ svg.textContent='';let a=1e9,b=1e9,c=-1e9,d=-1e9;
+ const list=P.country?adm.filter(r=>r.code===P.country):world.filter(r=>!P.cont||r.cont===P.cont);
+ const add=(tag,at,to=svg)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);to.append(e);return e};
+ const g=add('g',{stroke:'#35607a','stroke-linejoin':'round'});
+ const path=(d_,id,name,key)=>add('path',{d:d_,'data-id':id,'data-n':name,'data-k':key,fill:P.fills[id]||'#fff3d6','fill-rule':'evenodd'},g);
+ list.forEach(r=>r.polys.forEach((poly,i)=>{const key=r.id+'#'+i;if(P.gone.includes(key))return;const v=piece(key,poly,P.country?.04:P.cont?.2:.6);if(!v.path)return;a=Math.min(a,v.a);b=Math.min(b,v.b);c=Math.max(c,v.c);d=Math.max(d,v.d);path(v.path,r.id,r.name,key)}));
+ P.drawn.forEach((s,i)=>path(s,'yeni'+i,'Yeni kara','yeni'+i));
+ full=a<c?[a,b,c-a,d-b]:[-900,-450,1800,900];
+ const w=WIN[P.cont];if(w)full=[w[0]*5,-w[3]*5,(w[1]-w[0])*5,(w[3]-w[2])*5];
+ P.labels.forEach(l=>add('text',{x:l.x,y:l.y,'font-size':full[2]/55,'text-anchor':'middle','font-weight':800,'font-family':'sans-serif',fill:'#06313c',stroke:'#fff','stroke-width':full[2]/400,'paint-order':'stroke'}).textContent=l.v);
+ if(!list.length)say('Bu ülke için bölge verisi bulunamadı.');if(view)setView();legend();
+}
+const setView=()=>{svg.setAttribute('viewBox',view.join(' '));const g=svg.querySelector('g');if(g)g.setAttribute('stroke-width',view[2]/1600)};
+let T={x:0,y:0,k:1},timer;
+function commit(){clearTimeout(timer);if(T.x||T.y||T.k!==1){const [x,y,w,h]=view,a=Math.min($('stage').clientWidth/w,$('stage').clientHeight/h),nw=w/T.k,nh=h/T.k;view=[x+w/2-T.x/(a*T.k)-nw/2,y+h/2-T.y/(a*T.k)-nh/2,nw,nh];T={x:0,y:0,k:1};svg.style.transform='';setView()}}
+const move=()=>svg.style.transform=`translate(${T.x}px,${T.y}px) scale(${T.k})`;
+function fit(){if(P.kind==='fan'){z=Math.min(($('stage').clientWidth-28)/1600,($('stage').clientHeight-28)/1000);zoom(1)}else{T={x:0,y:0,k:1};svg.style.transform='';view=[...full];setView()}}
+function zoom(f){if(P.kind==='fan'){z*=f;cv.style.width=1600*z+'px'}else{T.k*=f;T.x*=f;T.y*=f;move();clearTimeout(timer);timer=setTimeout(commit,160)}}
+$('zi').onclick=()=>zoom(1.3);$('zo').onclick=()=>zoom(1/1.3);$('fit').onclick=fit;
+function legend(){const L=$('legend');L.textContent='';if(P.kind==='fan')return;[...new Set(Object.values(P.fills))].forEach(c=>{const d=document.createElement('div');d.className='row';const s=document.createElement('i');s.className='sw';s.style.background=c;const i=document.createElement('input');i.placeholder='Bu rengin anlamı';i.value=P.names[c]||'';i.oninput=()=>{P.names[c]=i.value;persist()};d.append(s,i);L.append(d)})}
+const snap=()=>{const{hist,...s}=P;hist.push(JSON.stringify(s));if(hist.length>30)hist.shift()};
+$('undo').onclick=()=>{const h=P.hist.pop();if(!h)return;Object.assign(P,JSON.parse(h));P.kind==='fan'?rebuild():draw();persist()};
+$('restore').onclick=()=>{snap();P.gone=[];draw();persist()};
+['#ff5c7a','#ffb627','#ffe45c','#4cc96f','#00b8a9','#3b82f6','#6a35ff','#d94fd5','#8d6748','#44476a'].forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.background=c;b.setAttribute('aria-label','Renk '+c);b.onclick=()=>{color=c;setTool('paint')};$('colors').append(b)});
+const pick=document.createElement('input');pick.type='color';pick.oninput=()=>color=pick.value;$('colors').append(pick);
+
+/* GERÇEK HARİTA DOKUNUŞLARI */
+const pts=new Map();let start,moved;
+const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[+p.x.toFixed(2),+p.y.toFixed(2)]};
+svg.onpointerdown=e=>{if(!pts.size)commit();svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);start=[e.clientX,e.clientY];moved=pts.size>1;
+ if(tool==='draw'&&pts.size===1){draft={p:[at(e)],el:document.createElementNS(NS,'polyline')};draft.el.setAttribute('fill','#4cc96f55');draft.el.setAttribute('stroke','#1b1844');draft.el.setAttribute('vector-effect','non-scaling-stroke');svg.append(draft.el)}};
+svg.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(Math.hypot(n[0]-start[0],n[1]-start[1])>6)moved=true;
+ if(pts.size===2){const q=[...pts].find(x=>x[0]!==e.pointerId)[1];T.x+=(n[0]-o[0])/2;T.y+=(n[1]-o[1])/2;zoom(Math.hypot(n[0]-q[0],n[1]-q[1])/Math.hypot(o[0]-q[0],o[1]-q[1])||1);clearTimeout(timer)}
+ else if(draft){draft.p.push(at(e));draft.el.setAttribute('points',draft.p.join(' '))}
+ else if(moved){T.x+=n[0]-o[0];T.y+=n[1]-o[1];move()}
+ pts.set(e.pointerId,n)};
+svg.onpointerup=svg.onpointercancel=e=>{if(!pts.delete(e.pointerId))return;
+ if(draft){if(draft.p.length>5){snap();P.drawn.push('M'+draft.p.join('L')+'Z');persist()}draft=null;draw();return}
+ if(!pts.size)commit();if(moved||pts.size)return;const t=document.elementFromPoint(e.clientX,e.clientY),id=t&&t.dataset.id;
+ if(tool==='text'){const v=$('text').value.trim();if(!v)return say('Önce yer adını yazın.');snap();const[x,y]=at(e);P.labels.push({x,y,v})}
+ else if(!id)return;
+ else if(tool==='paint'){snap();P.fills[id]===color?delete P.fills[id]:P.fills[id]=color;svg.querySelectorAll(`[data-id="${CSS.escape(id)}"]`).forEach(n=>n.setAttribute('fill',P.fills[id]||'#fff3d6'));say(t.dataset.n);legend();return persist()}
+ else if(tool==='cut'){snap();if(t.dataset.k.startsWith('yeni'))P.drawn.splice(+t.dataset.k.slice(4),1);else P.gone.push(t.dataset.k)}
+ else if(tool==='open'){const r=!P.country&&world.find(x=>x.id===id);if(r)open(make('real',r.name+' bölgeleri',{country:r.code}));return}
+ else return say(t.dataset.n);
+ say(t?t.dataset.n:'');draw();persist()};
+svg.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87)};
+
+/* KURGUSAL STÜDYO */
+const rnd=seed=>{let s=(Math.floor(seed)*2654435761)%2147483647||1;return()=>(s=(s*16807)%2147483647||1)/2147483647};
+function generate(k,seed){const r=rnd(seed+11),o=[];if(!k)return o;
+ for(let i=0;i<k;i++){const x=k===1?800:250+((i%4)*370)+r()*90,y=k<3?500:270+Math.floor(i/4)*430+r()*100,R=k===1?260:k===2?190:80+r()*60;
+  const line=Array.from({length:4},()=>[x+(r()-.5)*R*(k<3?2:1),y+(r()-.5)*R]);o.push({t:'land',pts:line,r:R*.65,s:i+seed});
+  for(let j=0;j<R/6;j++){const p=line[j%4];o.push({t:j%3?'tree':'mount',x:p[0]+(r()-.5)*R*.7,y:p[1]+(r()-.5)*R*.5,z:30,s:j+1})}}
+ return o}
+function blob(c,x,y,R,s){const r=rnd(s),n=14,a=Array.from({length:n},()=>.65+r()*.7),b=Array.from({length:56},()=>r()*.16-.08);c.beginPath();
+ for(let i=0;i<56;i++){const u=i/4,j=u|0,f=u-j,m=(a[j]*(1-f)+a[(j+1)%n]*f+b[i])*R,q=i/56*6.283;c[i?'lineTo':'moveTo'](x+Math.cos(q)*m,y+Math.sin(q)*m)}c.fill()}
+function stamp(m,o){if(o.t!=='land'&&o.t!=='sea')return;const c=m.getContext('2d');c.globalCompositeOperation=o.t==='sea'?'destination-out':'source-over';
+ o.pts.forEach((p,i)=>{const q=o.pts[i-1]||p,n=Math.max(1,Math.hypot(p[0]-q[0],p[1]-q[1])/(o.r*.4)|0);for(let j=1;j<=n;j++)blob(c,q[0]+(p[0]-q[0])*j/n,q[1]+(p[1]-q[1])*j/n,o.r,o.s*31+((o.from||0)+i)*13+j)})}
+const layer=k=>{const c=document.createElement('canvas');c.width=1600*k;c.height=1000*k;c.getContext('2d').scale(k,k);return c};
+const THEMES=[['#b9c7b0','#ead9ae','#4a3520','#6f8f8a'],['#3fa9d6','#a9d56f','#23452e','#2389c4'],['#d8d2c4','#f4f0e6','#222222','#777777']];
+let base=null;
+function terrain(c,m,p){const g=c.getContext('2d'),k=c.width/1600,[sea,land,ink,water]=THEMES[p.theme];
+ const tint=col=>{const t=layer(k),x=t.getContext('2d');x.drawImage(m,0,0,1600,1000);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,1600,1000);return t};
+ const ring=(img,d)=>{for(let a=0;a<16;a++)g.drawImage(img,Math.cos(a*.393)*d,Math.sin(a*.393)*d,1600,1000)};
+ g.setTransform(k,0,0,k,0,0);g.fillStyle=sea;g.fillRect(0,0,1600,1000);
+ const w=tint(water),s=tint(sea);[30,21,13,6].forEach((d,i)=>{g.globalAlpha=.3+i*.2;ring(w,d);g.globalAlpha=1;ring(s,d-1.6)});ring(tint(ink),2.4);g.drawImage(tint(land),0,0,1600,1000);
+ const tex=layer(k),x=tex.getContext('2d'),r=rnd(9);
+ for(let i=0;i<170;i++){const px=r()*1600,py=r()*1000,R=30+r()*90,gr=x.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,(p.theme===1?'#4f8f45':'#8a6a35')+'38');gr.addColorStop(1,'#8a6a3500');x.fillStyle=gr;x.fillRect(px-R,py-R,R*2,R*2)}
+ x.strokeStyle=ink;x.globalAlpha=.35;for(let i=0;i<1500;i++){const px=r()*1600,py=r()*1000;x.beginPath();x.moveTo(px-4,py-3);x.lineTo(px-1,py+1);x.lineTo(px,py-5);x.lineTo(px+2,py+1);x.lineTo(px+5,py-3);x.stroke()}
+ x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(m,0,0,1600,1000);g.drawImage(tex,0,0,1600,1000);
+}
+function compose(c,m,p,keep){const g=c.getContext('2d'),k=c.width/1600,[,land,ink,water]=THEMES[p.theme];
+ let b=keep&&base;if(!b){b=document.createElement('canvas');b.width=c.width;b.height=c.height;terrain(b,m,p);if(keep)base=b}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(b,0,0);g.setTransform(k,0,0,k,0,0);g.lineCap=g.lineJoin='round';
+ p.ops.filter(o=>o.t==='river'||o.t==='road').forEach(o=>{g.strokeStyle=o.t==='river'?water:ink;g.setLineDash(o.t==='road'?[9,9]:[]);o.pts.forEach((q,i)=>{if(!i)return;g.lineWidth=o.t==='road'?3:2+7*i/o.pts.length;g.beginPath();g.moveTo(...o.pts[i-1]);g.lineTo(...q);g.stroke()})});g.setLineDash([]);
+ p.ops.filter(o=>o.z).sort((a,b)=>a.y-b.y).forEach(o=>icon(g,o,land,ink,p.theme));
+ p.ops.filter(o=>o.t==='text').forEach(o=>{g.font=`${o.size}px 'IM Fell English SC',Georgia,serif`;g.textAlign='center';g.lineWidth=6;g.strokeStyle=land;g.strokeText(o.v,o.x,o.y);g.fillStyle=ink;g.fillText(o.v,o.x,o.y)});
+ const v=g.createRadialGradient(800,500,420,800,500,980);v.addColorStop(0,'#5a3a1000');v.addColorStop(1,'#5a3a1066');g.fillStyle=v;g.fillRect(0,0,1600,1000);
+ g.save();g.translate(1470,860);g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.arc(0,0,44,0,7);g.stroke();
+ for(let i=0;i<8;i++){const R=i%2?38:68;[[-9,ink],[9,land]].forEach(([q,f])=>{g.beginPath();g.moveTo(0,0);g.lineTo(q,-14);g.lineTo(0,-R);g.closePath();g.fillStyle=f;g.fill();g.stroke()});g.rotate(.785)}
+ g.fillStyle=ink;g.font='22px Georgia';g.textAlign='center';g.fillText('K',0,-76);g.restore();
+ g.strokeStyle=ink;g.lineWidth=6;g.strokeRect(14,14,1572,972);g.lineWidth=1.5;g.strokeRect(25,25,1550,950);
+}
+function icon(g,o,land,ink,th){const r=rnd(o.s*71),s=o.z;g.save();g.translate(o.x,o.y);g.scale(s,s);g.strokeStyle=ink;g.lineWidth=1.5/s;
+ const line=a=>{g.beginPath();a.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.stroke()};
+ const poly=(a,f)=>{g.beginPath();a.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.closePath();g.fillStyle=f;g.fill()};
+ const jag=(a,b,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,j=i&&i<n?(r()-.5)*.13:0;return[a[0]+(b[0]-a[0])*t+j,a[1]+(b[1]-a[1])*t+j]});
+ if(o.t==='mount'){const top=[(r()-.5)*.35,-.85-r()*.4],L=jag([-1,.35],top,6),R=jag(top,[1,.35],6),spine=jag(top,[.12,.42],5);
+  poly([...L,...R],th===1?'#c3ad8d':land);poly([...spine,...R.slice().reverse()],th===1?'#8d765d':'#8a6a4244');
+  for(let i=1;i<6;i++){const q=R[i],w=spine[Math.min(5,i)];line([q,[(q[0]+w[0])/2-.04,(q[1]+w[1])/2+.12]])}
+  if(th===1)poly([...L.slice(4),...R.slice(1,3),[top[0]+.05,top[1]+.25]],'#fff');line(L);line(R);line(spine);line([[L[2][0],L[2][1]],[L[2][0]+.2,.25]])}
+ else if(o.t==='hill'){[[-.4,.1,.6],[.35,.3,.5]].forEach(([x,y,w])=>{g.beginPath();g.ellipse(x,y,w,w*.7,0,Math.PI,0);g.fillStyle=th===1?'#9cbf68':land;g.fill();g.stroke();for(let i=1;i<5;i++)line([[x+w*i/6,y-w*.55+i*.06],[x+w*i/6+.07,y-.04]])})}
+ else if(o.t==='tree'){const pine=r()<.5,green=th===1?'#3f8a55':th?land:'#96a06a';
+  Array.from({length:7},()=>[(r()-.5)*1.5,(r()-.5)*.8]).sort((a,b)=>a[1]-b[1]).forEach(([x,y])=>{line([[x,y+.12],[x,y+.3]]);
+   if(pine){const a=[[x,y-.45],[x+.1,y-.22],[x+.06,y-.21],[x+.17,y],[x+.11,y],[x+.23,y+.2],[x-.23,y+.2],[x-.11,y],[x-.17,y],[x-.06,y-.21],[x-.1,y-.22]];poly(a,green);poly([a[0],a[5],[x,y+.2]],'#0003');g.beginPath();a.forEach(q=>g.lineTo(...q));g.closePath();g.stroke()}
+   else{g.beginPath();g.arc(x,y-.05,.22,0,7);g.fillStyle=green;g.fill();g.stroke();g.beginPath();g.arc(x,y-.05,.15,-.3,2);g.stroke()}})}
+ else{const roof=th===2?land:'#a4543a',wall=th===2?'#fff':'#f6ead0';
+  const box=(x,y,w,h,f)=>{poly([[x,y],[x,y-h],[x+w,y-h],[x+w,y]],f);g.strokeRect(x,y-h,w,h)};
+  const cone=(x,y,w,h)=>{const a=[[x-.05,y],[x+w/2,y-h],[x+w+.05,y]];poly(a,roof);poly([a[1],a[2],[x+w/2,y]],'#0004');line([...a,a[0]])};
+  if(o.t==='town')[[-.75,-.05],[0,-.2],[.4,.2],[-.45,.35],[.05,.45]].forEach(([x,y])=>{box(x,y,.34,.22,wall);cone(x,y-.22,.34,.24);line([[x+.14,y],[x+.14,y-.1],[x+.21,y-.1],[x+.21,y]])});
+  else{box(-.6,.4,1.2,.45,wall);for(let i=0;i<6;i++)box(-.56+i*.2,-.05,.1,.1,wall);[-.85,.5].forEach(x=>{box(x,.45,.35,.85,wall);cone(x,-.4,.35,.45)});box(-.22,.1,.44,.8,wall);cone(-.22,-.7,.44,.55);line([[0,-1.25],[0,-1.55]]);poly([[0,-1.55],[.35,-1.45],[0,-1.35]],'#b33a3a');g.beginPath();g.arc(0,.27,.13,Math.PI,0);g.lineTo(.13,.4);g.lineTo(-.13,.4);g.closePath();g.fillStyle=ink;g.fill()}}
+ g.restore()}
+function render(c,p,k){c.width=1600*k;c.height=1000*k;const m=layer(k);p.ops.forEach(o=>stamp(m,o));compose(c,m,p)}
+function rebuild(){mask=layer(1);base=null;P.ops.forEach(o=>stamp(mask,o));cv.width=1600;cv.height=1000;compose(cv,mask,P,true);legend()}
+let op=null,queued=false;
+const redraw=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;compose(cv,mask,P,true)})};
+const xy=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*1600/b.width,(e.clientY-b.top)*1000/b.height]};
+cv.onpointerdown=e=>{if(tool==='pan'||!e.isPrimary)return;cv.setPointerCapture(e.pointerId);const[x,y]=xy(e),r=+$('size').value,s=Date.now()%99991+1;
+ if(tool==='text'){const v=$('text').value.trim();if(!v)return say('Önce yer adını yazın.');snap();P.ops.push({t:'text',x,y,v,size:r});redraw();persist();return}
+ snap();op=['land','sea','river','road'].includes(tool)?{t:tool,pts:[[x,y]],r,s}:{t:tool,x,y,z:r,s};P.ops.push(op);stamp(mask,op.pts?op:{});if(tool==='land'||tool==='sea')base=null;redraw()};
+cv.onpointermove=e=>{if(!op||!e.isPrimary)return;const[x,y]=xy(e);
+ if(op.pts){const q=op.pts.at(-1);if(Math.hypot(x-q[0],y-q[1])<10)return;op.pts.push([x,y]);stamp(mask,{...op,pts:[q,[x,y]],from:op.pts.length-2});if(op.t==='land'||op.t==='sea')base=null}
+ else{if(Math.hypot(x-op.x,y-op.y)<op.z*.8)return;op={...op,x,y,s:op.s+1};P.ops.push(op)}redraw()};
+cv.onpointerup=cv.onpointercancel=()=>{if(!op)return;op=null;rebuild();persist()};
+$('theme').onchange=e=>{P.theme=+e.target.value;base=null;redraw();persist()};
+$('name').oninput=e=>{P.name=e.target.value;persist()};
+
+/* İNDİRME */
+const give=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(P.name||'harita')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const shot=(c,f)=>c.toBlob(b=>b?give(b,f):say('Bu boyut bu cihaz için büyük. Daha küçük seçin.'),f==='jpg'?'image/jpeg':'image/png',.95);
+$('dl').onclick=()=>{const f=$('fmt').value,px=+$('res').value;
+ if(P.kind==='fan'){const c=document.createElement('canvas');render(c,P,px/1600);return shot(c,f)}
+ const s=svg.cloneNode(true),[x,y,w,h]=full,u=w/60,keys=Object.values(P.fills).filter((c,i,a)=>a.indexOf(c)===i&&P.names[c]),H=h+u*(4+keys.length*1.6);
+ const add=(tag,at,t)=>{const el=document.createElementNS(NS,tag);for(const k in at)el.setAttribute(k,at[k]);if(t)el.textContent=t;s.append(el);return el};
+ s.setAttribute('viewBox',[x-u,y-u*3,w+u*2,H].join(' '));s.setAttribute('width',px);s.setAttribute('height',Math.round(px*H/(w+u*2)));
+ s.prepend(add('rect',{x:x-u,y:y-u*3,width:w+u*2,height:H,fill:'#a9e1f5'}));
+ add('text',{x,y:y-u,'font-size':u*1.6,'font-family':'sans-serif','font-weight':800},P.name);
+ keys.forEach((c,i)=>{const yy=y+h+u*(.3+i*1.6);add('rect',{x,y:yy,width:u,height:u,fill:c});add('text',{x:x+u*1.5,y:yy+u*.85,'font-size':u,'font-family':'sans-serif'},P.names[c])});
+ const data=new XMLSerializer().serializeToString(s);if(f==='svg')return give(new Blob([data],{type:'image/svg+xml'}),'svg');
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);shot(c,f)};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data)};
+$('search').onchange=e=>{const c=world.find(r=>r.name.toLowerCase()===e.target.value.trim().toLowerCase());if(c)open(make('real',c.name+' bölgeleri',{country:c.code}));else alert('Ülke bulunamadı. Listeden bir ad seçin.')};
+
+home();
+(async()=>{[world,adm]=await Promise.all([load('data/world/countries.geojson'),load('data/regions/adm1.geojson')]);ready()})();
+</script></body></html>
